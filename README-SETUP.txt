@@ -1,21 +1,32 @@
-SALARY & BUDGET PLANNER v36
+SALARY & BUDGET PLANNER v38
 
 DEPLOYMENT
 1. Extract this ZIP and upload/replace all files in the same GitHub Pages repository.
 2. Commit the changes and wait for GitHub Pages to publish.
 3. Open the app and sign in with your existing account.
-4. New accounts must complete the initial setup, including at least one working day
-   and the weekly duty schedule, before accessing the payroll dashboard.
-5. Existing accounts continue directly to the dashboard. Use Restart Setup beside
-   Sign out only when you want to repeat the setup.
+4. Existing accounts retain their planner data. New accounts complete the initial setup.
 
-SUPABASE
-No new SQL changes are required for this interface update. Keep the existing
-Supabase table, policies, Realtime settings, project URL and publishable key.
-Do not share or place a Supabase service-role key in the browser app.
+PASSWORD RESET
+1. On the sign-in screen, enter your account email address.
+2. Select Forgot password?.
+3. Open the password reset email and follow its link.
+4. Enter and confirm a new password in the planner, then sign in again.
 
-WHAT'S UPDATED IN v36
-- Weekly Work Schedule is now under General Information.
-- Weekly schedule is included in the required first-time account setup.
-- The weekly schedule editor can be opened from setup and from General Information.
-- The date-tap attendance editor has a cleaner responsive dialog layout.
+SUPABASE AUTH CONFIGURATION (REQUIRED)
+In Supabase Dashboard, open Authentication > URL Configuration.
+Add the exact deployed GitHub Pages app URL to Redirect URLs, including its path
+(e.g. https://YOUR-USERNAME.github.io/YOUR-REPOSITORY/). If you use a custom
+domain, add that deployed app URL too. The reset email redirects to the current
+app URL with ?reset-password=1. The redirect URL must be allow-listed or Supabase
+may reject the reset request or redirect to an unexpected page.
+Keep the existing Supabase project URL, publishable key, tables, policies and
+Realtime settings. No SQL changes are required. Never put a service-role key in
+browser code.
+
+WHAT'S UPDATED IN v38
+- Added Forgot password? to the sign-in screen.
+- Added email-based password reset using Supabase Auth.
+- Added a new-password and confirm-password form for the recovery link.
+- Validates a minimum of 8 characters and matching password entries.
+- Displays success and error messages and returns the user to sign-in after update.
+- Preserves the existing Salary Planner v37 features and data structure.
