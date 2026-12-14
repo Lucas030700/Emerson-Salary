@@ -2656,7 +2656,6 @@ main.content-main{
    <div class="setup-field"><label for="setupEmployment">Employment status</label><select id="setupEmployment"><option value="probationary">Probationary</option><option value="regular">Regular</option></select></div>
    <div class="setup-field"><label for="setupZone">Residence zone</label><select id="setupZone"><option value="1">Zone 1</option><option value="2">Zone 2</option><option value="3">Zone 3</option><option value="4" selected>Zone 4</option></select></div>
    <div class="setup-field"><label for="setupWork">Work setup</label><select id="setupWork"><option value="wfh">Work from home</option><option value="hybrid" selected>Hybrid</option><option value="office">Full office</option></select></div>
-   <div class="setup-field setup-field-full"><label for="setupRto">RTO schedule</label><select id="setupRto"><option value="fixed">Fixed schedule</option><option value="flexible">Flexible / not fixed</option></select></div>
   </div>
   <div class="setup-section-title setup-schedule-title"><span>02</span><div><b>Weekly work schedule</b><small>Set your working days, rest days, and duty hours.</small></div></div>
   <div class="setup-week-schedule"><div class="week-schedule-grid" id="setupWeekScheduleGrid" aria-label="Set weekly work schedule"></div><p class="schedule-footnote">Tap each day to set its duty hours or mark it as a rest day. At least one working day is required.</p></div>
@@ -2927,7 +2926,7 @@ main.content-main{
    if(!WEEK_DAYS.some(d=>scheduleForDay(d.v).working)){document.getElementById('setupError').textContent='Please set at least one working day in your weekly schedule.';return;}
    for(const d of WEEK_DAYS){const x=scheduleForDay(d.v);if(x.working&&(!x.start||!x.end||timeMinutes(x.end,'18:00')===timeMinutes(x.start,'09:00'))){document.getElementById('setupError').textContent='Please check the start and end time for each working day.';return;}}
    const assign=(id,v)=>{const el=document.getElementById(id);if(el){el.value=v;el.dispatchEvent(new Event('change',{bubbles:true}));}};
-   assign('workPosition',role);assign('basicSalary',String(salary));assign('employmentStatus',document.getElementById('setupEmployment').value);assign('residenceZone',document.getElementById('setupZone').value);assign('workSetup',document.getElementById('setupWork').value);assign('rtoScheduleType',document.getElementById('setupRto').value);
+   assign('workPosition',role);assign('basicSalary',String(salary));assign('employmentStatus',document.getElementById('setupEmployment').value);assign('residenceZone',document.getElementById('setupZone').value);assign('workSetup',document.getElementById('setupWork').value);
    if(typeof syncEmploymentZoneChoices==='function')syncEmploymentZoneChoices();if(typeof syncRtoControls==='function')syncRtoControls();if(typeof calculate==='function')calculate();
    setupCompleted=true;document.getElementById('setupOverlay').style.display='none';
    try{originalSet.call(localStorage,'salaryBudgetPlanner',JSON.stringify(state()));}catch(e){}
@@ -2937,7 +2936,7 @@ main.content-main{
    if(!confirm('Restart your planner setup? Your employment settings and planner preferences will be reset.'))return;
    const keep=confirm('Keep your Payroll History?\n\nOK = Keep Payroll History\nCancel = Clear Payroll History');
    // Reset only the initial profile inputs and planner defaults. Account remains intact.
-   const defaults={workPosition:'',basicSalary:'0',employmentStatus:'probationary',residenceZone:'4',workSetup:'hybrid',rtoScheduleType:'fixed'};
+   const defaults={workPosition:'',basicSalary:'0',employmentStatus:'probationary',residenceZone:'4',workSetup:'hybrid'};
    Object.entries(defaults).forEach(([id,v])=>{const el=document.getElementById(id);if(el)el.value=v;});
    if(!keep){monthlyHistory=[];localStorage.setItem('salaryMonthlyHistory','[]');if(typeof renderMonthlyHistory==='function')renderMonthlyHistory();}
    if(typeof syncEmploymentZoneChoices==='function')syncEmploymentZoneChoices();if(typeof syncRtoControls==='function')syncRtoControls();if(typeof calculate==='function')calculate();
