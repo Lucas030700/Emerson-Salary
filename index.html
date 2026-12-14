@@ -1134,23 +1134,6 @@ input[type="range"][data-target-slider]{
       </div>
       <select id="workSetup" hidden aria-hidden="true"><option value="wfh">Work from home</option><option value="hybrid" selected>Hybrid</option><option value="office">Full office</option></select>
      </div>
-     <div class="field" id="rtoScheduleTypeWrap"><label>RTO schedule type</label>
-      <div class="choice-selector" id="rtoScheduleChoices">
-       <label><input type="radio" name="rtoScheduleChoice" value="fixed" checked><span>Fixed schedule</span></label>
-       <label><input type="radio" name="rtoScheduleChoice" value="flexible"><span>Flexible / not fixed</span></label>
-      </div>
-      <select id="rtoScheduleType" hidden aria-hidden="true"><option value="fixed" selected>Fixed schedule</option><option value="flexible">Flexible / not fixed</option></select>
-     </div>
-     <div class="field" id="rtoFixedDaysWrap"><label>Fixed RTO days</label>
-      <div class="rto-days-grid" id="rtoDaysGrid">
-       <label><input type="checkbox" value="1" class="rto-day"> Monday</label><label><input type="checkbox" value="2" class="rto-day"> Tuesday</label>
-       <label><input type="checkbox" value="3" class="rto-day"> Wednesday</label><label><input type="checkbox" value="4" class="rto-day"> Thursday</label>
-       <label><input type="checkbox" value="5" class="rto-day"> Friday</label><label><input type="checkbox" value="6" class="rto-day"> Saturday</label>
-       <label><input type="checkbox" value="0" class="rto-day"> Sunday</label>
-      </div>
-      <p class="schedule-footnote">Selected days will be highlighted automatically in the payroll cutoff calendars.</p>
-     </div>
-     <p class="callout" id="rtoScheduleHint">Choose your fixed office days to mark them in each cutoff.</p>
    <div class="section work-schedule-section">
       <div class="section-head"><h3>Weekly work schedule</h3><span class="schedule-tag">Tap a day to edit</span></div>
       <div class="week-schedule-grid" id="weekScheduleGrid" aria-label="Weekly work schedule"></div>
@@ -1203,11 +1186,12 @@ input[type="range"][data-target-slider]{
  </section>
  </div>
  <section class="tabpage" id="rtoTab"><article class="widepanel rto-planner-panel">
-<div class="rto-heading"><div><h2>RTO & Attendance Planner</h2><p class="sub">Plan office and remote attendance using your saved weekly work schedule.</p></div><div class="rto-target-box"><label for="rtoMonthlyTarget">Monthly RTO target</label><div><input id="rtoMonthlyTarget" type="number" min="0" max="31" step="1" value="12"><span>days</span></div></div></div>
-<div class="rto-month-toolbar"><label for="rtoMonth">Attendance month</label><input id="rtoMonth" type="month"></div><div class="rto-stats" id="rtoStats"></div>
-<div class="rto-legend"><span><i class="rto-dot rto-office"></i> RTO</span><span><i class="rto-dot rto-home"></i> WFH</span><span><i class="rto-dot rto-flexi"></i> Flexi</span><span><i class="rto-dot rto-rest"></i> Rest day</span></div>
-<div id="rtoCalendar" class="rto-calendar"></div><div id="rtoDateEditor" class="rto-date-editor" hidden></div>
-<p class="callout">Only explicitly selected RTO dates count toward the monthly target. Flexi is recorded as 4.5 hours WFH and 4.5 hours office.</p></article></section>
+<div class="rto-heading"><div><h2>RTO & Attendance</h2><p class="sub">Choose an attendance type, then select your dates. Your selections are highlighted automatically in the payroll cutoff calendars.</p></div></div>
+<div class="rto-month-toolbar"><label for="rtoMonth">Attendance month</label><input type="month" id="rtoMonth"></div>
+<div class="rto-mode-tabs" role="group" aria-label="Attendance type"><button type="button" data-rto-mode="rto" class="active">RTO</button><button type="button" data-rto-mode="wfh">Work from home</button><button type="button" data-rto-mode="flexi">Flexible</button></div>
+<div class="rto-legend"><span><i class="legend-dot calendar-workday"></i> Workday</span><span><i class="legend-dot calendar-rest"></i> Rest day</span><span><i class="rto-dot rto-office"></i> RTO</span><span><i class="rto-dot rto-home"></i> WFH</span><span><i class="rto-dot rto-flexi"></i> Flexible</span></div>
+<div id="rtoCalendar" class="rto-calendar"></div><div id="rtoStats" class="rto-stats"></div>
+<p class="callout">Select RTO, Work from home, or Flexible above, then tap any scheduled workday to mark it. Tap the same date again using its active type to clear it. Flexible represents a split work arrangement.</p></article></section>
  <section class="tabpage" id="recordsTab">
   <article class="widepanel">
    <h2>Work & pay records</h2>
@@ -1247,6 +1231,20 @@ input[type="range"][data-target-slider]{
  </form>
 </dialog>
 <dialog id="billPickerDialog"><div class="picker-head"><div><h2 id="billPickerTitle">Select bills</h2><p class="sub" id="billPickerSubtitle">Check the bills to assign to this payday.</p></div><button type="button" id="closeBillPicker" aria-label="Close">✕</button></div><div id="billPickerList"></div><div class="btnrow"><button class="primary" type="button" id="doneBillPicker">Done</button></div></dialog>
+<style>
+.rto-mode-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;padding:5px;background:#f0f3f1;border:1px solid var(--line);border-radius:12px}
+.rto-mode-tabs button{border:1px solid transparent;border-radius:9px;background:transparent;padding:11px 8px;font:inherit;font-weight:750;color:var(--muted);cursor:pointer}
+.rto-mode-tabs button.active{background:#fff;border-color:#dce5df;color:#176b4d;box-shadow:0 1px 3px #14251a12}
+.rto-calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.rto-calendar .attendance-day{min-height:58px}
+.rto-calendar .attendance-day.rto-day{background:#174f91!important;border-color:#103e76!important;color:#fff!important}
+.rto-calendar .attendance-day.rto-wfh{background:#dceefa!important;border-color:#76a9d2!important;color:#184c70!important}
+.rto-calendar .attendance-day.rto-flexi{background:#eee5fa!important;border-color:#a98bce!important;color:#563879!important}
+.rto-calendar .attendance-day.rto-day.calendar-regular,.rto-calendar .attendance-day.rto-day.calendar-special{background:#a92727!important;color:#fff!important}
+.rto-calendar .attendance-day.rto-wfh.calendar-regular,.rto-calendar .attendance-day.rto-flexi.calendar-regular,.rto-calendar .attendance-day.rto-wfh.calendar-special,.rto-calendar .attendance-day.rto-flexi.calendar-special{box-shadow:inset 0 0 0 2px #a92727}
+.rto-calendar .attendance-day:disabled{opacity:.4;cursor:not-allowed}
+@media(max-width:520px){.rto-mode-tabs button{font-size:12px;padding:9px 4px}.rto-calendar .attendance-day{min-height:48px}}
+</style>
 <style>
 .rto-planner-panel{display:flex;flex-direction:column;gap:16px}.rto-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap}.rto-heading h2{margin:0 0 5px}.rto-target-box{min-width:150px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#fff}.rto-target-box label,.rto-month-toolbar label{display:block;font-size:12px;font-weight:700;color:var(--muted);margin-bottom:6px}.rto-target-box>div{display:flex;align-items:center;gap:7px}.rto-target-box input{width:74px;padding:8px;border:1px solid var(--line);border-radius:8px;font:inherit;font-weight:750}.rto-month-toolbar{max-width:260px}.rto-month-toolbar input{width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;font:inherit}.rto-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.rto-stat{padding:13px;border:1px solid var(--line);border-radius:12px;background:#fff}.rto-stat small{display:block;color:var(--muted);font-size:11px}.rto-stat strong{display:block;font-size:22px;margin-top:4px}.rto-legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted)}.rto-legend span{display:flex;align-items:center;gap:6px}.rto-dot{width:9px;height:9px;border-radius:50%;display:inline-block}.rto-office{background:#176b4d}.rto-home{background:#3b82c4}.rto-flexi{background:#9b73c9}.rto-rest{background:#c5cbc7}.rto-calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}.rto-weekday{text-align:center;font-size:11px;color:var(--muted);font-weight:750;padding:5px 0}.rto-day{min-height:72px;border:1px solid var(--line);border-radius:10px;background:#fff;padding:7px;display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;cursor:pointer;color:var(--ink)}.rto-day:disabled{opacity:.45;cursor:not-allowed;background:#f5f6f5}.rto-day b{font-size:14px}.rto-day small{font-size:10px;font-weight:700}.rto-day.is-rto{background:#e7f4ed;border-color:#176b4d}.rto-day.is-wfh{background:#edf5fc;border-color:#3b82c4}.rto-day.is-flexi{background:#f4effa;border-color:#9b73c9}.rto-day.is-rest{background:#f4f5f4;color:#8b948e}.rto-day.is-selected{outline:2px solid var(--ink);outline-offset:1px}.rto-date-editor{padding:15px;border:1px solid var(--line);border-radius:12px;background:#fff}.rto-date-editor h3{margin:0 0 10px}.rto-choice-row{display:flex;gap:8px;flex-wrap:wrap}.rto-date-editor button{border:1px solid var(--line);border-radius:9px;padding:9px 13px;background:#fff;color:var(--ink);font-weight:700}.rto-date-editor button.selected{background:#176b4d;color:#fff;border-color:#176b4d}.rto-date-editor .rto-clear{margin-top:10px;color:#68746e}@media(max-width:560px){.rto-stats{gap:6px}.rto-stat{padding:9px}.rto-stat strong{font-size:18px}.rto-calendar{gap:4px}.rto-day{min-height:62px;padding:5px;border-radius:8px}.rto-day small{font-size:9px}}
 </style>
