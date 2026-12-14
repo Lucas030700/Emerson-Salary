@@ -2924,12 +2924,18 @@ main.content-main{
    if(!Number.isFinite(salary)||salary<=0){document.getElementById('setupError').textContent='Please enter a valid monthly basic salary greater than zero.';return;}
    if(!WEEK_DAYS.some(d=>scheduleForDay(d.v).working)){document.getElementById('setupError').textContent='Please set at least one working day in your weekly schedule.';return;}
    for(const d of WEEK_DAYS){const x=scheduleForDay(d.v);if(x.working&&(!x.start||!x.end||timeMinutes(x.end,'18:00')===timeMinutes(x.start,'09:00'))){document.getElementById('setupError').textContent='Please check the start and end time for each working day.';return;}}
-   const assign=(id,v)=>{const el=document.getElementById(id);if(el){el.value=v;el.dispatchEvent(new Event('change',{bubbles:true}));}};
+   const assign=(id,v)=>{const el=document.getElementById(id);if(el)el.value=v;};
    assign('workPosition',role);assign('basicSalary',String(salary));assign('employmentStatus',document.getElementById('setupEmployment').value);assign('residenceZone',document.getElementById('setupZone').value);assign('workSetup',document.getElementById('setupWork').value);
-   if(typeof syncEmploymentZoneChoices==='function')syncEmploymentZoneChoices();if(typeof calculate==='function')calculate();
-   setupCompleted=true;document.getElementById('setupOverlay').style.display='none';
-   try{originalSet.call(localStorage,'salaryBudgetPlanner',JSON.stringify(state()));}catch(e){}
-   lastCloudFingerprint=null;schedulePush();
+   // Save the onboarding values before running any optional recalculation/UI refresh.
+   setupCompleted=true;
+   try{if(typeof syncEmploymentZoneChoices==='function')syncEmploymentZoneChoices();}catch(e){console.warn('Zone refresh skipped',e);}
+   try{if(typeof calculate==='function')calculate();}catch(e){console.error('Initial payroll calculation failed',e);}
+   try{originalSet.call(localStorage,'salaryBudgetPlanner',JSON.stringify(state()));}catch(e){console.error('Could not save setup locally',e);}
+   document.getElementById('setupOverlay').style.display='none';
+   document.getElementById('setupError').textContent='';
+   lastCloudFingerprint=null;
+   setStatus('Setup saved · syncing to cloud…');
+   schedulePush();
  });
  document.getElementById('restartSetupBtn').addEventListener('click',()=>{
    if(!confirm('Restart your planner setup? Your employment settings and planner preferences will be reset.'))return;
