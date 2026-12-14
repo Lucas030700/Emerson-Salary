@@ -1342,10 +1342,10 @@ function syncEmploymentZoneChoices(){
 document.querySelectorAll('input[name="employmentStatusChoice"]').forEach(x=>x.addEventListener('change',()=>{if(x.checked){get('employmentStatus').value=x.value;get('employmentStatus').dispatchEvent(new Event('change',{bubbles:true}));}}));
 document.querySelectorAll('input[name="residenceZoneChoice"]').forEach(x=>x.addEventListener('change',()=>{if(x.checked){get('residenceZone').value=x.value;get('residenceZone').dispatchEvent(new Event('change',{bubbles:true}));}}));
 function syncPerfectAttendanceControl(){ /* Eligibility and scheduled bonus payments are calculated automatically. */ }
-get('residenceZone')?.addEventListener('change',()=>{syncZonePill();
-initRtoPlanner();monthlyHistory.forEach(recalcSavedRecord);renderMonthlyDashboard();});
+get('residenceZone')?.addEventListener('change',()=>{syncZonePill();monthlyHistory.forEach(recalcSavedRecord);renderMonthlyDashboard();});
 get('dashboardMonth')?.addEventListener('change',syncPerfectAttendanceControl);
 syncZonePill();
+initRtoPlanner();
 function calculate(){
  const basic=basicPay(),isRegular=get('employmentStatus')?.value==='regular';
  const month=get('dashboardMonth')?.value||new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Manila'}).slice(0,7);
@@ -2839,6 +2839,7 @@ main.content-main{
        if(Array.isArray(p.regularBenefits))localStorage.setItem('payPlannerRegularBenefits',JSON.stringify(p.regularBenefits));
        if(p.rtoAttendance&&typeof p.rtoAttendance==='object')localStorage.setItem('emersonRtoAttendance',JSON.stringify(p.rtoAttendance));
        if(p.rtoSettings&&typeof p.rtoSettings==='object')localStorage.setItem('emersonRtoSettings',JSON.stringify(p.rtoSettings));
+       if(typeof loadRtoData==='function'){loadRtoData();renderRtoPlanner();renderRtoDateEditor();}
        if(p.planner && typeof applyState==='function'){
          window.__emersonApplyingRemote=true;applyState(p.planner);
        }
