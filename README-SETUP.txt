@@ -1,4 +1,4 @@
-SALARY & BUDGET PLANNER v39
+SALARY & BUDGET PLANNER v40
 
 DEPLOYMENT
 1. Extract this ZIP and upload/replace all files in the same GitHub Pages repository.
@@ -23,7 +23,7 @@ Keep the existing Supabase project URL, publishable key, tables, policies and
 Realtime settings. No SQL changes are required. Never put a service-role key in
 browser code.
 
-WHAT'S UPDATED IN v39
+WHAT'S UPDATED IN v40
 - Added Forgot password? to the sign-in screen.
 - Added email-based password reset using Supabase Auth.
 - Added a new-password and confirm-password form for the recovery link.
@@ -40,3 +40,12 @@ PHASE 1: RTO & ATTENDANCE PLANNER
 - Monthly totals show selected RTO, remaining target, WFH and Flexi days.
 - Attendance selections and RTO target are included in the existing Supabase planner_state cloud sync.
 - Existing salary, benefits, expense, cutoff and payroll history structures remain unchanged.
+
+
+PHASE 1 REVISION: MANUAL ATTENDANCE TYPES
+- Removed fixed RTO day and fixed RTO schedule controls from General Information and first-time setup.
+- Attendance is selected manually per date as RTO, Work from home, or Flexible.
+- The same attendance type tabs are available inside each payroll cutoff's Daily attendance calendar.
+- Selected dates are highlighted in the calendar and shared with the RTO & Attendance calendar.
+- RTO & Attendance calendar now follows the visual calendar layout used in Holiday & Pay Settings.
+- Manual attendance selections remain part of the existing Supabase planner_state sync.
