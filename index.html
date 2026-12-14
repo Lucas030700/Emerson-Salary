@@ -1085,6 +1085,7 @@ input[type="range"][data-target-slider]{
 
 <nav class="tabbar" aria-label="Planner sections">
  <button class="tabbtn" data-tab="plannerTab">Benefits · Expenses</button>
+ <button class="tabbtn" data-tab="rtoTab">RTO & Attendance</button>
  <button class="tabbtn" data-tab="recordsTab">Payroll History</button>
  <button class="tabbtn" data-tab="holidaysTab">Holiday & Pay Settings</button>
 </nav>
@@ -1201,6 +1202,12 @@ input[type="range"][data-target-slider]{
   </article>
  </section>
  </div>
+ <section class="tabpage" id="rtoTab"><article class="widepanel rto-planner-panel">
+<div class="rto-heading"><div><h2>RTO & Attendance Planner</h2><p class="sub">Plan office and remote attendance using your saved weekly work schedule.</p></div><div class="rto-target-box"><label for="rtoMonthlyTarget">Monthly RTO target</label><div><input id="rtoMonthlyTarget" type="number" min="0" max="31" step="1" value="12"><span>days</span></div></div></div>
+<div class="rto-month-toolbar"><label for="rtoMonth">Attendance month</label><input id="rtoMonth" type="month"></div><div class="rto-stats" id="rtoStats"></div>
+<div class="rto-legend"><span><i class="rto-dot rto-office"></i> RTO</span><span><i class="rto-dot rto-home"></i> WFH</span><span><i class="rto-dot rto-flexi"></i> Flexi</span><span><i class="rto-dot rto-rest"></i> Rest day</span></div>
+<div id="rtoCalendar" class="rto-calendar"></div><div id="rtoDateEditor" class="rto-date-editor" hidden></div>
+<p class="callout">Only explicitly selected RTO dates count toward the monthly target. Flexi is recorded as 4.5 hours WFH and 4.5 hours office.</p></article></section>
  <section class="tabpage" id="recordsTab">
   <article class="widepanel">
    <h2>Work & pay records</h2>
@@ -1240,6 +1247,9 @@ input[type="range"][data-target-slider]{
  </form>
 </dialog>
 <dialog id="billPickerDialog"><div class="picker-head"><div><h2 id="billPickerTitle">Select bills</h2><p class="sub" id="billPickerSubtitle">Check the bills to assign to this payday.</p></div><button type="button" id="closeBillPicker" aria-label="Close">✕</button></div><div id="billPickerList"></div><div class="btnrow"><button class="primary" type="button" id="doneBillPicker">Done</button></div></dialog>
+<style>
+.rto-planner-panel{display:flex;flex-direction:column;gap:16px}.rto-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap}.rto-heading h2{margin:0 0 5px}.rto-target-box{min-width:150px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:#fff}.rto-target-box label,.rto-month-toolbar label{display:block;font-size:12px;font-weight:700;color:var(--muted);margin-bottom:6px}.rto-target-box>div{display:flex;align-items:center;gap:7px}.rto-target-box input{width:74px;padding:8px;border:1px solid var(--line);border-radius:8px;font:inherit;font-weight:750}.rto-month-toolbar{max-width:260px}.rto-month-toolbar input{width:100%;padding:10px;border:1px solid var(--line);border-radius:9px;font:inherit}.rto-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.rto-stat{padding:13px;border:1px solid var(--line);border-radius:12px;background:#fff}.rto-stat small{display:block;color:var(--muted);font-size:11px}.rto-stat strong{display:block;font-size:22px;margin-top:4px}.rto-legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted)}.rto-legend span{display:flex;align-items:center;gap:6px}.rto-dot{width:9px;height:9px;border-radius:50%;display:inline-block}.rto-office{background:#176b4d}.rto-home{background:#3b82c4}.rto-flexi{background:#9b73c9}.rto-rest{background:#c5cbc7}.rto-calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}.rto-weekday{text-align:center;font-size:11px;color:var(--muted);font-weight:750;padding:5px 0}.rto-day{min-height:72px;border:1px solid var(--line);border-radius:10px;background:#fff;padding:7px;display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;cursor:pointer;color:var(--ink)}.rto-day:disabled{opacity:.45;cursor:not-allowed;background:#f5f6f5}.rto-day b{font-size:14px}.rto-day small{font-size:10px;font-weight:700}.rto-day.is-rto{background:#e7f4ed;border-color:#176b4d}.rto-day.is-wfh{background:#edf5fc;border-color:#3b82c4}.rto-day.is-flexi{background:#f4effa;border-color:#9b73c9}.rto-day.is-rest{background:#f4f5f4;color:#8b948e}.rto-day.is-selected{outline:2px solid var(--ink);outline-offset:1px}.rto-date-editor{padding:15px;border:1px solid var(--line);border-radius:12px;background:#fff}.rto-date-editor h3{margin:0 0 10px}.rto-choice-row{display:flex;gap:8px;flex-wrap:wrap}.rto-date-editor button{border:1px solid var(--line);border-radius:9px;padding:9px 13px;background:#fff;color:var(--ink);font-weight:700}.rto-date-editor button.selected{background:#176b4d;color:#fff;border-color:#176b4d}.rto-date-editor .rto-clear{margin-top:10px;color:#68746e}@media(max-width:560px){.rto-stats{gap:6px}.rto-stat{padding:9px}.rto-stat strong{font-size:18px}.rto-calendar{gap:4px}.rto-day{min-height:62px;padding:5px;border-radius:8px}.rto-day small{font-size:9px}}
+</style>
 <script>
 const fmt=n=>'₱'+Math.round(n).toLocaleString('en-PH');
 const basicPay=()=>Math.max(0,Number(document.getElementById('basicSalary')?.value)||0);
@@ -1267,6 +1277,21 @@ let editingScheduleDay=null;
 function scheduleForDay(day){return weeklySchedule[Number(day)]||{working:false,start:'13:00',end:'22:00'};}
 function compactTime(value){const [hh,mm]=String(value||'09:00').split(':').map(Number),h=hh%12||12;return h+(mm?':'+String(mm).padStart(2,'0'):'')+(hh>=12?'p':'a');}
 function scheduleForDate(date){return scheduleForDay(new Date(date+'T00:00:00').getDay());}
+const RTO_STORAGE_KEY='emersonRtoAttendance',RTO_SETTINGS_KEY='emersonRtoSettings';
+let rtoAttendance={},rtoSettings={monthlyTarget:12},selectedRtoDate=null;
+function loadRtoData(){try{rtoAttendance=JSON.parse(localStorage.getItem(RTO_STORAGE_KEY)||'{}')||{}}catch(e){rtoAttendance={}}try{rtoSettings={...{monthlyTarget:12},...(JSON.parse(localStorage.getItem(RTO_SETTINGS_KEY)||'{}')||{})}}catch(e){rtoSettings={monthlyTarget:12}}}
+function saveRtoData(){localStorage.setItem(RTO_STORAGE_KEY,JSON.stringify(rtoAttendance));localStorage.setItem(RTO_SETTINGS_KEY,JSON.stringify(rtoSettings));if(typeof window.__emersonQueueCloudSync==='function')window.__emersonQueueCloudSync()}
+function rtoMonthKey(){return get('rtoMonth')?.value||currentMonthKey()}
+function rtoDayType(date){return rtoAttendance[date]?.type||''}
+function renderRtoPlanner(){
+ const month=rtoMonthKey(),root=get('rtoCalendar');if(!root)return;const [y,m]=month.split('-').map(Number),first=new Date(y,m-1,1),days=new Date(y,m,0).getDate(),target=Math.max(0,Math.min(31,Number(rtoSettings.monthlyTarget)||0));get('rtoMonthlyTarget').value=String(target);
+ const types={rto:'RTO',wfh:'WFH',flexi:'Flexi'};let html=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map(d=>'<div class="rto-weekday">'+d+'</div>').join('');for(let i=0;i<first.getDay();i++)html+='<div></div>';
+ let rto=0,wfh=0,flexi=0;for(let d=1;d<=days;d++){const date=month+'-'+String(d).padStart(2,'0'),sched=scheduleForDate(date),type=rtoDayType(date);if(type==='rto')rto++;if(type==='wfh')wfh++;if(type==='flexi')flexi++;const cls=type==='rto'?'is-rto':type==='wfh'?'is-wfh':type==='flexi'?'is-flexi':sched.working?'':'is-rest',label=types[type]||(sched.working?'Workday':'Rest');html+='<button type="button" class="rto-day '+cls+' '+(selectedRtoDate===date?'is-selected':'')+'" data-rto-date="'+date+'" '+(!sched.working?'disabled':'')+' title="'+date+' · '+label+'"><b>'+d+'</b><small>'+label+'</small></button>'}
+ root.innerHTML=html;const remaining=Math.max(0,target-rto),over=Math.max(0,rto-target);get('rtoStats').innerHTML='<div class="rto-stat"><small>RTO completed / planned</small><strong>'+rto+' / '+target+'</strong></div><div class="rto-stat"><small>RTO days remaining</small><strong>'+remaining+'</strong></div><div class="rto-stat"><small>WFH · Flexi</small><strong>'+wfh+' · '+flexi+'</strong></div>'+(over?'<p class="callout" style="grid-column:1/-1">You are '+over+' day(s) above your monthly RTO target.</p>':'');root.querySelectorAll('[data-rto-date]').forEach(btn=>btn.addEventListener('click',()=>{selectedRtoDate=btn.dataset.rtoDate;renderRtoPlanner();renderRtoDateEditor()}))
+}
+function renderRtoDateEditor(){const root=get('rtoDateEditor');if(!selectedRtoDate){root.hidden=true;return}const date=selectedRtoDate,existing=rtoDayType(date),d=new Date(date+'T12:00:00');root.hidden=false;root.innerHTML='<h3>'+d.toLocaleDateString('en-PH',{weekday:'long',month:'long',day:'numeric',year:'numeric'})+'</h3><p class="sub">Choose the attendance arrangement for this scheduled workday.</p><div class="rto-choice-row">'+[['rto','RTO'],['wfh','WFH'],['flexi','Flexi']].map(([v,l])=>'<button type="button" data-rto-type="'+v+'" class="'+(existing===v?'selected':'')+'">'+l+'</button>').join('')+'</div><button type="button" class="rto-clear" data-rto-clear>Use weekly schedule default</button>';root.querySelectorAll('[data-rto-type]').forEach(btn=>btn.addEventListener('click',()=>{rtoAttendance[date]={type:btn.dataset.rtoType,updatedAt:new Date().toISOString()};saveRtoData();renderRtoPlanner();renderRtoDateEditor()}));root.querySelector('[data-rto-clear]').addEventListener('click',()=>{delete rtoAttendance[date];saveRtoData();selectedRtoDate=null;renderRtoPlanner();renderRtoDateEditor()})}
+function initRtoPlanner(){loadRtoData();get('rtoMonth').value=currentMonthKey();get('rtoMonth').addEventListener('change',()=>{selectedRtoDate=null;renderRtoPlanner();renderRtoDateEditor()});get('rtoMonthlyTarget').addEventListener('change',()=>{rtoSettings.monthlyTarget=Math.max(0,Math.min(31,Math.round(Number(get('rtoMonthlyTarget').value)||0)));saveRtoData();renderRtoPlanner()});renderRtoPlanner()}
+
 function syncLegacyWorkdays(){document.querySelectorAll('.workday').forEach(el=>el.checked=!!scheduleForDay(el.value).working);}
 function renderWeeklySchedule(){['weekScheduleGrid','setupWeekScheduleGrid'].forEach(id=>{const root=get(id);if(!root)return;root.innerHTML=WEEK_DAYS.map(d=>{const x=scheduleForDay(d.v),label=x.working?`${compactTime(x.start)}–${compactTime(x.end)}`:'Rest';return `<button type="button" class="weekday-schedule-btn ${x.working?'is-working':'is-rest'}" data-schedule-day="${d.v}"><b>${d.s}</b><small>${label}</small></button>`}).join('');root.querySelectorAll('[data-schedule-day]').forEach(btn=>btn.addEventListener('click',()=>openDaySchedule(Number(btn.dataset.scheduleDay))));});syncLegacyWorkdays();}
 function openDaySchedule(day){editingScheduleDay=day;const x=scheduleForDay(day),d=WEEK_DAYS.find(z=>z.v===day);get('dayScheduleTitle').textContent=d.n;get('dayIsWorking').checked=!!x.working;get('dayDutyStart').value=x.start||'09:00';get('dayDutyEnd').value=x.end||'18:00';get('scheduleDialogTimes').classList.toggle('is-disabled',!x.working);get('dayScheduleDialog').showModal();}
@@ -1317,7 +1342,8 @@ function syncEmploymentZoneChoices(){
 document.querySelectorAll('input[name="employmentStatusChoice"]').forEach(x=>x.addEventListener('change',()=>{if(x.checked){get('employmentStatus').value=x.value;get('employmentStatus').dispatchEvent(new Event('change',{bubbles:true}));}}));
 document.querySelectorAll('input[name="residenceZoneChoice"]').forEach(x=>x.addEventListener('change',()=>{if(x.checked){get('residenceZone').value=x.value;get('residenceZone').dispatchEvent(new Event('change',{bubbles:true}));}}));
 function syncPerfectAttendanceControl(){ /* Eligibility and scheduled bonus payments are calculated automatically. */ }
-get('residenceZone')?.addEventListener('change',()=>{syncZonePill();monthlyHistory.forEach(recalcSavedRecord);renderMonthlyDashboard();});
+get('residenceZone')?.addEventListener('change',()=>{syncZonePill();
+initRtoPlanner();monthlyHistory.forEach(recalcSavedRecord);renderMonthlyDashboard();});
 get('dashboardMonth')?.addEventListener('change',syncPerfectAttendanceControl);
 syncZonePill();
 function calculate(){
@@ -2625,7 +2651,7 @@ main.content-main{
  const emailLabel = document.getElementById('cloudUserEmail');
  let client, currentUser=null, syncing=false, remoteApplying=false, checkingCloud=false, syncTimer=null, channel=null;
  let lastCloudFingerprint=null, lastSeenUpdatedAt=0, localDirty=false, pollHandle=null, setupCompleted=true, isFirstAccount=false;
- const STORAGE_KEYS=['salaryBudgetPlanner','salaryMonthlyHistory','payPlannerCurrentBenefits','payPlannerRegularBenefits'];
+ const STORAGE_KEYS=['salaryBudgetPlanner','salaryMonthlyHistory','payPlannerCurrentBenefits','payPlannerRegularBenefits','emersonRtoAttendance','emersonRtoSettings'];
  const originalSet=Storage.prototype.setItem;
  function setStatus(t){syncLabel.textContent=t;}
  function localPayload(){
@@ -2642,7 +2668,7 @@ main.content-main{
    let currentBenefits=[],regularBenefits=[];
    try{currentBenefits=JSON.parse(localStorage.getItem('payPlannerCurrentBenefits')||'[]')}catch(e){}
    try{regularBenefits=JSON.parse(localStorage.getItem('payPlannerRegularBenefits')||'[]')}catch(e){}
-   return {planner,history,currentBenefits,regularBenefits,setupCompleted,version:13};
+   let rtoAttendance={},rtoSettings={monthlyTarget:12};try{rtoAttendance=JSON.parse(localStorage.getItem('emersonRtoAttendance')||'{}')}catch(e){}try{rtoSettings=JSON.parse(localStorage.getItem('emersonRtoSettings')||'{"monthlyTarget":12}')}catch(e){}return {planner,history,currentBenefits,regularBenefits,rtoAttendance,rtoSettings,setupCompleted,version:14};
  }
  let pendingSync=false;
  // Canonical fingerprint prevents equivalent data with different key order
@@ -2761,6 +2787,9 @@ main.content-main{
      if(typeof renderMonthlyDashboard==='function')renderMonthlyDashboard();
      if(Array.isArray(p.currentBenefits))localStorage.setItem('payPlannerCurrentBenefits',JSON.stringify(p.currentBenefits));
      if(Array.isArray(p.regularBenefits))localStorage.setItem('payPlannerRegularBenefits',JSON.stringify(p.regularBenefits));
+     if(p.rtoAttendance&&typeof p.rtoAttendance==='object')localStorage.setItem('emersonRtoAttendance',JSON.stringify(p.rtoAttendance));
+     if(p.rtoSettings&&typeof p.rtoSettings==='object')localStorage.setItem('emersonRtoSettings',JSON.stringify(p.rtoSettings));
+     if(typeof loadRtoData==='function'){loadRtoData();renderRtoPlanner();renderRtoDateEditor();}
      if(typeof renderBenefits==='function')renderBenefits();
      if(typeof syncPerfectAttendanceControl==='function')syncPerfectAttendanceControl();
      if(typeof syncZonePill==='function')syncZonePill();
@@ -2808,6 +2837,8 @@ main.content-main{
        if(Array.isArray(p.history))localStorage.setItem('salaryMonthlyHistory',JSON.stringify(p.history));
        if(Array.isArray(p.currentBenefits))localStorage.setItem('payPlannerCurrentBenefits',JSON.stringify(p.currentBenefits));
        if(Array.isArray(p.regularBenefits))localStorage.setItem('payPlannerRegularBenefits',JSON.stringify(p.regularBenefits));
+       if(p.rtoAttendance&&typeof p.rtoAttendance==='object')localStorage.setItem('emersonRtoAttendance',JSON.stringify(p.rtoAttendance));
+       if(p.rtoSettings&&typeof p.rtoSettings==='object')localStorage.setItem('emersonRtoSettings',JSON.stringify(p.rtoSettings));
        if(p.planner && typeof applyState==='function'){
          window.__emersonApplyingRemote=true;applyState(p.planner);
        }
