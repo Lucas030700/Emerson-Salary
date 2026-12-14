@@ -1155,7 +1155,7 @@ input[type="range"][data-target-slider]{
       <div class="section-head"><h3>Weekly work schedule</h3><span class="schedule-tag">Tap a day to edit</span></div>
       <div class="week-schedule-grid" id="weekScheduleGrid" aria-label="Weekly work schedule"></div>
       <p class="schedule-footnote">Set different duty hours for each day, or mark a day as a rest day.</p>
-      <input id="dutyStart" type="hidden" value="13:00"><input id="dutyEnd" type="hidden" value="22:00">
+      <input id="dutyStart" type="hidden" value="14:00"><input id="dutyEnd" type="hidden" value="23:00">
     </div>
         </div>
    </details>
@@ -1272,9 +1272,9 @@ renderExpenseRows();
 const ids=['employmentStatus','basicSalary','workPosition','dutyStart','dutyEnd','residenceZone',...expenseDefs.map(x=>x[0])];
 const get=id=>document.getElementById(id);
 const WEEK_DAYS=[{n:'Monday',s:'Mon',v:1},{n:'Tuesday',s:'Tue',v:2},{n:'Wednesday',s:'Wed',v:3},{n:'Thursday',s:'Thu',v:4},{n:'Friday',s:'Fri',v:5},{n:'Saturday',s:'Sat',v:6},{n:'Sunday',s:'Sun',v:0}];
-let weeklySchedule={1:{working:true,start:'13:00',end:'22:00'},2:{working:true,start:'13:00',end:'22:00'},3:{working:true,start:'13:00',end:'22:00'},4:{working:true,start:'13:00',end:'22:00'},5:{working:true,start:'13:00',end:'22:00'},6:{working:false,start:'13:00',end:'22:00'},0:{working:false,start:'13:00',end:'22:00'}};
+let weeklySchedule={1:{working:true,start:'14:00',end:'23:00'},2:{working:true,start:'14:00',end:'23:00'},3:{working:true,start:'14:00',end:'23:00'},4:{working:true,start:'14:00',end:'23:00'},5:{working:true,start:'14:00',end:'23:00'},6:{working:false,start:'14:00',end:'23:00'},0:{working:false,start:'14:00',end:'23:00'}};
 let editingScheduleDay=null;
-function scheduleForDay(day){return weeklySchedule[Number(day)]||{working:false,start:'13:00',end:'22:00'};}
+function scheduleForDay(day){return weeklySchedule[Number(day)]||{working:false,start:'14:00',end:'23:00'};}
 function compactTime(value){const [hh,mm]=String(value||'09:00').split(':').map(Number),h=hh%12||12;return h+(mm?':'+String(mm).padStart(2,'0'):'')+(hh>=12?'p':'a');}
 function scheduleForDate(date){return scheduleForDay(new Date(date+'T00:00:00').getDay());}
 const RTO_STORAGE_KEY='emersonRtoAttendance',RTO_SETTINGS_KEY='emersonRtoSettings';
@@ -1297,7 +1297,7 @@ function renderWeeklySchedule(){['weekScheduleGrid','setupWeekScheduleGrid'].for
 function openDaySchedule(day){editingScheduleDay=day;const x=scheduleForDay(day),d=WEEK_DAYS.find(z=>z.v===day);get('dayScheduleTitle').textContent=d.n;get('dayIsWorking').checked=!!x.working;get('dayDutyStart').value=x.start||'09:00';get('dayDutyEnd').value=x.end||'18:00';get('scheduleDialogTimes').classList.toggle('is-disabled',!x.working);get('dayScheduleDialog').showModal();}
 get('dayIsWorking').addEventListener('change',()=>get('scheduleDialogTimes').classList.toggle('is-disabled',!get('dayIsWorking').checked));
 get('closeDaySchedule').addEventListener('click',()=>get('dayScheduleDialog').close());get('cancelDaySchedule').addEventListener('click',()=>get('dayScheduleDialog').close());
-get('saveDaySchedule').addEventListener('click',()=>{if(editingScheduleDay===null)return;weeklySchedule[editingScheduleDay]={working:get('dayIsWorking').checked,start:get('dayDutyStart').value||'09:00',end:get('dayDutyEnd').value||'18:00'};get('dayScheduleDialog').close();renderWeeklySchedule();get('dutyStart').value=weeklySchedule[1].start;get('dutyEnd').value=weeklySchedule[1].end;rebuildAutoHolidayEntries();calculate();refreshSavedMonthEstimates();renderPayCalendar();try{localStorage.setItem('salaryBudgetPlanner',JSON.stringify(state()));}catch(e){} });
+get('saveDaySchedule').addEventListener('click',()=>{if(editingScheduleDay===null)return;const chosenStart=get('dayDutyStart').value||'14:00',chosenEnd=get('dayDutyEnd').value||'23:00';if(get('dayIsWorking').checked&&timeMinutes(chosenStart,'14:00')<timeMinutes('14:00','14:00')){alert('Your shift cannot start earlier than 2:00 PM.');get('dayDutyStart').value='14:00';return;}weeklySchedule[editingScheduleDay]={working:get('dayIsWorking').checked,start:chosenStart,end:chosenEnd};get('dayScheduleDialog').close();renderWeeklySchedule();get('dutyStart').value=weeklySchedule[1].start;get('dutyEnd').value=weeklySchedule[1].end;rebuildAutoHolidayEntries();calculate();refreshSavedMonthEstimates();renderPayCalendar();try{localStorage.setItem('salaryBudgetPlanner',JSON.stringify(state()));}catch(e){} });
 function taxForAnnual(annual){
  if(annual<=250000)return 0;
  if(annual<=400000)return (annual-250000)*.15;
@@ -1410,16 +1410,16 @@ function cutoffPeriod(month,which){
 function timeMinutes(value,fallback){const [h,m]=String(value||fallback).split(':').map(Number);return (h||0)*60+(m||0);}
 
 function addClockHours(value,hours){
- let total=timeMinutes(value,'13:00')+Math.round(Number(hours)*60);
+ let total=timeMinutes(value,'14:00')+Math.round(Number(hours)*60);
  total=((total%1440)+1440)%1440;
  return String(Math.floor(total/60)).padStart(2,'0')+':'+String(total%60).padStart(2,'0');
 }
 function clockLabel(value){
- const [hh,mm]=String(value||'13:00').split(':').map(Number),h=hh%12||12;
+ const [hh,mm]=String(value||'14:00').split(':').map(Number),h=hh%12||12;
  return h+(mm?':'+String(mm).padStart(2,'0'):'')+(hh>=12?' PM':' AM');
 }
 function splitShiftInfo(date,officeBlock){
- const s=scheduleForDate(date),start=timeMinutes(s.start,'13:00'),end=timeMinutes(s.end,'22:00');
+ const s=scheduleForDate(date),start=timeMinutes(s.start,'14:00'),end=timeMinutes(s.end,'23:00');
  let span=end-start;if(span<=0)span+=1440;
  const breakHours=1,workHours=Math.max(0,span-breakHours),blockHours=workHours/2;
  const firstOfficeStart=s.start,firstOfficeEnd=addClockHours(s.start,blockHours);
@@ -1451,7 +1451,7 @@ function updateWorkModePreview(dialog){
  if(!preview)return;
  if(mode==='wfh'){preview.textContent='WFH day · no office exit transport allowance.';return;}
  if(mode==='office'){
-  const exit=scheduleForDate(date).end||'22:00';
+  const exit=scheduleForDate(date).end||'23:00';
   preview.textContent='Office day · scheduled office exit '+clockLabel(exit)+(qualifiesNightTransport({date,workMode:'office'})?' · qualifies for ₱350 night transport':' · outside 10 PM–6 AM window');
   return;
  }
