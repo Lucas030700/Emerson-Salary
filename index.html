@@ -1232,6 +1232,12 @@ input[type="range"][data-target-slider]{
 </dialog>
 <dialog id="billPickerDialog"><div class="picker-head"><div><h2 id="billPickerTitle">Select bills</h2><p class="sub" id="billPickerSubtitle">Check the bills to assign to this payday.</p></div><button type="button" id="closeBillPicker" aria-label="Close">✕</button></div><div id="billPickerList"></div><div class="btnrow"><button class="primary" type="button" id="doneBillPicker">Done</button></div></dialog>
 <style>
+.cutoff-rto-modes{margin:8px 0 10px}
+.cutoff-rto-modes button.active{background:#176b4d;color:#fff;border-color:#176b4d}
+.attendance-day.rto-wfh{background:#dceefa!important;border-color:#76a9d2!important;color:#184c70!important}
+.attendance-day.rto-flexi{background:#eee5fa!important;border-color:#a98bce!important;color:#563879!important}
+</style>
+<style>
 .rto-mode-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;padding:5px;background:#f0f3f1;border:1px solid var(--line);border-radius:12px}
 .rto-mode-tabs button{border:1px solid transparent;border-radius:9px;background:transparent;padding:11px 8px;font:inherit;font-weight:750;color:var(--muted);cursor:pointer}
 .rto-mode-tabs button.active{background:#fff;border-color:#dce5df;color:#176b4d;box-shadow:0 1px 3px #14251a12}
@@ -1842,6 +1848,11 @@ function buildCutoffPayBreakdown(record,which){
  return `<div class="breakdown-formula">Emerson benefits applied using recorded dates and the eligibility confirmations selected in the planner. Estimates only, not an official payslip.</div>${rows.map(([label,value,formula])=>`<div class="breakdown-row"><div><b>${label}</b><small>${formula}</small></div><strong class="${value<0?'negative':''}">${value<0?'− ':''}${fmt(Math.abs(value))}</strong></div>`).join('')}<div class="breakdown-total"><span>Estimated cutoff take-home</span><b>${fmt(net)}</b></div>`;
 }
 function bindDashboardDetailEvents(root){
+ root.querySelectorAll('[data-cutoff-rto-mode]').forEach(btn=>btn.addEventListener('click',()=>{
+  const group=btn.closest('.cutoff-rto-modes');group.querySelectorAll('[data-cutoff-rto-mode]').forEach(b=>b.classList.toggle('active',b===btn));
+  group.dataset.activeMode=btn.dataset.cutoffRtoMode;
+ }));
+
  root.querySelectorAll('[data-open-computation]').forEach(btn=>btn.addEventListener('click',()=>{
   const which=btn.dataset.openComputation,record=monthlyHistory.find(x=>x.month===(get('dashboardMonth')?.value||currentMonthKey()));
   const dialog=root.querySelector(`[data-pay-breakdown="${which}"]`),content=dialog?.querySelector('.breakdown-content');
@@ -1879,7 +1890,15 @@ function bindDashboardDetailEvents(root){
  }));
  root.querySelectorAll('[data-breakdown-close]').forEach(btn=>btn.addEventListener('click',()=>btn.closest('dialog').close()));
  root.querySelectorAll('[data-day-pick]').forEach(btn=>btn.addEventListener('click',()=>{
-  const [month,which,date]=btn.dataset.dayPick.split('|'),dialog=root.querySelector(`[data-day-dialog="${month}|${which}"]`),record=monthlyHistory.find(x=>x.month===month),x=record?.[which];if(!dialog||!x)return;
+  const [month,which,date]=btn.dataset.dayPick.split('|');
+  const modeGroup=btn.closest('.record-detail')?.querySelector('.cutoff-rto-modes');
+  const selectedMode=modeGroup?.dataset.activeMode||'rto';
+  if(scheduleForDate(date).working){
+   if(rtoDayType(date)===selectedMode)delete rtoAttendance[date];
+   else rtoAttendance[date]={type:selectedMode,updatedAt:new Date().toISOString()};
+   saveRtoData();renderMonthlyDashboard();renderRtoPlanner();return;
+  }
+  const dialog=root.querySelector(`[data-day-dialog="${month}|${which}"]`),record=monthlyHistory.find(x=>x.month===month),x=record?.[which];if(!dialog||!x)return;
   dialog.dataset.selectedDate=date;dialog.querySelector('[data-dialog-date]').textContent=new Date(date+'T12:00:00').toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'});
   const existing=(x.otEntries||[]).find(e=>e.date===date),absent=(x.absenceDates||[]).includes(date);
   dialog.dataset.attendance=absent?'no':'yes';dialog.querySelector('[data-dialog-ot]').hidden=absent;dialog.querySelector('[data-work-yes]').setAttribute('aria-pressed',absent?'false':'true');dialog.querySelector('[data-work-no]').setAttribute('aria-pressed',absent?'true':'false');
