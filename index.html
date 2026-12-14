@@ -2815,7 +2815,7 @@ main.content-main{
      if(Array.isArray(p.regularBenefits))localStorage.setItem('payPlannerRegularBenefits',JSON.stringify(p.regularBenefits));
      if(p.rtoAttendance&&typeof p.rtoAttendance==='object')localStorage.setItem('emersonRtoAttendance',JSON.stringify(p.rtoAttendance));
      if(p.rtoSettings&&typeof p.rtoSettings==='object')localStorage.setItem('emersonRtoSettings',JSON.stringify(p.rtoSettings));
-     if(typeof loadRtoData==='function'){loadRtoData();renderRtoPlanner();renderRtoDateEditor();}
+     if(typeof loadRtoData==='function'){loadRtoData();renderRtoPlanner();}
      if(typeof renderBenefits==='function')renderBenefits();
      if(typeof syncPerfectAttendanceControl==='function')syncPerfectAttendanceControl();
      if(typeof syncZonePill==='function')syncZonePill();
@@ -2865,7 +2865,7 @@ main.content-main{
        if(Array.isArray(p.regularBenefits))localStorage.setItem('payPlannerRegularBenefits',JSON.stringify(p.regularBenefits));
        if(p.rtoAttendance&&typeof p.rtoAttendance==='object')localStorage.setItem('emersonRtoAttendance',JSON.stringify(p.rtoAttendance));
        if(p.rtoSettings&&typeof p.rtoSettings==='object')localStorage.setItem('emersonRtoSettings',JSON.stringify(p.rtoSettings));
-       if(typeof loadRtoData==='function'){loadRtoData();renderRtoPlanner();renderRtoDateEditor();}
+       if(typeof loadRtoData==='function'){loadRtoData();renderRtoPlanner();}
        if(p.planner && typeof applyState==='function'){
          window.__emersonApplyingRemote=true;applyState(p.planner);
        }
