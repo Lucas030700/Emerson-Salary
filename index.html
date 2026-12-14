@@ -2915,7 +2915,6 @@ main.content-main{
    document.getElementById('setupEmployment').value=val('employmentStatus','probationary');
    document.getElementById('setupZone').value=val('residenceZone','4');
    document.getElementById('setupWork').value=val('workSetup','hybrid');
-   document.getElementById('setupRto').value=val('rtoScheduleType','fixed');
    if(typeof renderWeeklySchedule==='function')renderWeeklySchedule();
    document.getElementById('setupError').textContent='';ov.style.display='flex';
  }
@@ -2927,7 +2926,7 @@ main.content-main{
    for(const d of WEEK_DAYS){const x=scheduleForDay(d.v);if(x.working&&(!x.start||!x.end||timeMinutes(x.end,'18:00')===timeMinutes(x.start,'09:00'))){document.getElementById('setupError').textContent='Please check the start and end time for each working day.';return;}}
    const assign=(id,v)=>{const el=document.getElementById(id);if(el){el.value=v;el.dispatchEvent(new Event('change',{bubbles:true}));}};
    assign('workPosition',role);assign('basicSalary',String(salary));assign('employmentStatus',document.getElementById('setupEmployment').value);assign('residenceZone',document.getElementById('setupZone').value);assign('workSetup',document.getElementById('setupWork').value);
-   if(typeof syncEmploymentZoneChoices==='function')syncEmploymentZoneChoices();if(typeof syncRtoControls==='function')syncRtoControls();if(typeof calculate==='function')calculate();
+   if(typeof syncEmploymentZoneChoices==='function')syncEmploymentZoneChoices();if(typeof calculate==='function')calculate();
    setupCompleted=true;document.getElementById('setupOverlay').style.display='none';
    try{originalSet.call(localStorage,'salaryBudgetPlanner',JSON.stringify(state()));}catch(e){}
    lastCloudFingerprint=null;schedulePush();
@@ -2939,7 +2938,7 @@ main.content-main{
    const defaults={workPosition:'',basicSalary:'0',employmentStatus:'probationary',residenceZone:'4',workSetup:'hybrid'};
    Object.entries(defaults).forEach(([id,v])=>{const el=document.getElementById(id);if(el)el.value=v;});
    if(!keep){monthlyHistory=[];localStorage.setItem('salaryMonthlyHistory','[]');if(typeof renderMonthlyHistory==='function')renderMonthlyHistory();}
-   if(typeof syncEmploymentZoneChoices==='function')syncEmploymentZoneChoices();if(typeof syncRtoControls==='function')syncRtoControls();if(typeof calculate==='function')calculate();
+   if(typeof syncEmploymentZoneChoices==='function')syncEmploymentZoneChoices();if(typeof calculate==='function')calculate();
    setupCompleted=false;lastCloudFingerprint=null;showSetup(true);
  });
  async function init(){
