@@ -1881,7 +1881,7 @@ function bindDashboardDetailEvents(root){
   }
  }));
  root.querySelectorAll('[data-breakdown-close]').forEach(btn=>btn.addEventListener('click',()=>btn.closest('dialog').close()));
- root.querySelectorAll('[data-cutoff-mode]').forEach(btn=>btn.addEventListener('click',()=>{const mode=btn.dataset.cutoffMode;activeCutoffAttendanceMode=activeCutoffAttendanceMode===mode?'':mode;renderMonthlyDashboard();}));
+ root.querySelectorAll('[data-cutoff-mode]').forEach(btn=>btn.addEventListener('click',()=>{const mode=btn.dataset.cutoffMode;activeCutoffAttendanceMode=activeCutoffAttendanceMode===mode?'':mode;root.querySelectorAll('[data-cutoff-mode]').forEach(x=>x.classList.toggle('active',x.dataset.cutoffMode===activeCutoffAttendanceMode));}));
  root.querySelectorAll('[data-day-pick]').forEach(btn=>btn.addEventListener('click',()=>{
   const [month,which,date]=btn.dataset.dayPick.split('|');
   if(activeCutoffAttendanceMode){if(!scheduleForDate(date).working)return;rtoAttendance[date]={type:activeCutoffAttendanceMode,updatedAt:new Date().toISOString()};saveRtoData();renderMonthlyDashboard();return;}
