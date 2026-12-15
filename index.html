@@ -1891,7 +1891,7 @@ function bindDashboardDetailEvents(root){
  root.querySelectorAll('[data-cutoff-mode]').forEach(btn=>btn.addEventListener('click',()=>{const mode=btn.dataset.cutoffMode;activeCutoffAttendanceMode=activeCutoffAttendanceMode===mode?'':mode;renderMonthlyDashboard();}));
  root.querySelectorAll('[data-day-pick]').forEach(btn=>btn.addEventListener('click',()=>{
   const [month,which,date]=btn.dataset.dayPick.split('|');
-  if(activeCutoffAttendanceMode){if(!scheduleForDate(date))return;rtoAttendance[date]={type:activeCutoffAttendanceMode,updatedAt:new Date().toISOString()};saveRtoData();renderMonthlyDashboard();return;}
+  if(activeCutoffAttendanceMode){if(!scheduleForDate(date).working)return;rtoAttendance[date]={type:activeCutoffAttendanceMode,updatedAt:new Date().toISOString()};saveRtoData();renderMonthlyDashboard();return;}
   const dialog=root.querySelector(`[data-day-dialog="${month}|${which}"]`),record=monthlyHistory.find(x=>x.month===month),x=record?.[which];if(!dialog||!x)return;
   dialog.dataset.selectedDate=date;dialog.querySelector('[data-dialog-date]').textContent=new Date(date+'T12:00:00').toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'});
   const existing=(x.otEntries||[]).find(e=>e.date===date),absent=(x.absenceDates||[]).includes(date);
