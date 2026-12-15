@@ -1085,7 +1085,6 @@ input[type="range"][data-target-slider]{
 
 <nav class="tabbar" aria-label="Planner sections">
  <button class="tabbtn" data-tab="plannerTab">Benefits · Expenses</button>
- <button class="tabbtn" data-tab="rtoTab">RTO & Attendance</button>
  <button class="tabbtn" data-tab="recordsTab">Payroll History</button>
  <button class="tabbtn" data-tab="holidaysTab">Holiday & Pay Settings</button>
 </nav>
@@ -1202,12 +1201,6 @@ input[type="range"][data-target-slider]{
   </article>
  </section>
  </div>
- <section class="tabpage" id="rtoTab"><article class="widepanel rto-planner-panel">
-<div class="rto-heading"><div><h2>RTO & Attendance Planner</h2><p class="sub">Plan office and remote attendance using your saved weekly work schedule.</p></div><div class="rto-target-box"><label for="rtoMonthlyTarget">Monthly RTO target</label><div><input id="rtoMonthlyTarget" type="number" min="0" max="31" step="1" value="12"><span>days</span></div></div></div>
-<div class="rto-month-toolbar"><label for="rtoMonth">Attendance month</label><input id="rtoMonth" type="month"></div><div class="rto-stats" id="rtoStats"></div>
-<div class="rto-legend"><span><i class="rto-dot rto-office"></i> RTO</span><span><i class="rto-dot rto-home"></i> WFH</span><span><i class="rto-dot rto-flexi"></i> Flexi</span><span><i class="rto-dot rto-rest"></i> Rest day</span></div>
-<div id="rtoCalendar" class="rto-calendar"></div><div id="rtoDateEditor" class="rto-date-editor" hidden></div>
-<p class="callout">Only explicitly selected RTO dates count toward the monthly target. Flexi is recorded as 4.5 hours WFH and 4.5 hours office.</p></article></section>
  <section class="tabpage" id="recordsTab">
   <article class="widepanel">
    <h2>Work & pay records</h2>
@@ -1345,7 +1338,7 @@ function syncPerfectAttendanceControl(){ /* Eligibility and scheduled bonus paym
 get('residenceZone')?.addEventListener('change',()=>{syncZonePill();monthlyHistory.forEach(recalcSavedRecord);renderMonthlyDashboard();});
 get('dashboardMonth')?.addEventListener('change',syncPerfectAttendanceControl);
 syncZonePill();
-initRtoPlanner();
+loadRtoData();
 function calculate(){
  const basic=basicPay(),isRegular=get('employmentStatus')?.value==='regular';
  const month=get('dashboardMonth')?.value||new Date().toLocaleDateString('en-CA',{timeZone:'Asia/Manila'}).slice(0,7);
