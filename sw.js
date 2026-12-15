@@ -1,4 +1,4 @@
-const CACHE='salary-planner-v38-phase3';
+const CACHE='salary-planner-v38-phase4';
 const APP_SHELL=['./','./index.html','./manifest.json','./icon-192.png','./icon-512.png'];
 
 self.addEventListener('install',event=>{
