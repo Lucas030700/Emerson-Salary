@@ -1073,7 +1073,7 @@ input[type="range"][data-target-slider]{
 @media(max-width:360px){.setup-grid{grid-template-columns:1fr}.setup-field-full{grid-column:auto}}
 </style>
 
-</head>
+<style id="cutoff-attendance-mode-controls">.cutoff-attendance-picker{margin:10px 0;padding:11px;border:1px solid var(--line);border-radius:12px;background:#f8fbf8}.cutoff-attendance-modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.cutoff-attendance-modes button{padding:9px 5px;font-size:11px;border-radius:9px}.cutoff-attendance-modes button.active{background:var(--green);color:#fff;border-color:var(--green)}.cutoff-attendance-counts{display:flex;gap:12px;flex-wrap:wrap;margin-top:9px;font-size:11px;color:var(--muted)}.cutoff-attendance-counts b{color:var(--green);font-size:13px}.attendance-day.rto-day{border-color:#72a889;background:#e8f4ec;color:#245b3b}@media(max-width:420px){.cutoff-attendance-modes{gap:4px}.cutoff-attendance-modes button{font-size:10px;padding:8px 3px}}</style></head>
 <body>
 <div class="sticky-shell">
 <header>
@@ -1473,9 +1473,12 @@ function nightHoursForOt(hours,date){
 function updateNightPreview(dialog,hours){
  const date=dialog.dataset.selectedDate;const n=nightHoursForOt(hours,date),el=dialog.querySelector('[data-dialog-nd-preview]');if(el)el.textContent='Night differential: '+n+' hours (automatic based on duty schedule)';
 }
+let activeCutoffAttendanceMode='';
+function cutoffAttendanceCounts(month,which){const p=cutoffPeriod(month,which),counts={rto:0,wfh:0,flexi:0};Object.entries(rtoAttendance||{}).forEach(([date,item])=>{if(date>=p.min&&date<=p.max&&counts[item?.type]!==undefined)counts[item.type]++;});return counts;}
 function detailMarkup(record,which){
  const x=record[which],items=x.items||[],ot=x.otEntries||[],abs=x.absenceDates||[],period=cutoffPeriod(record.month,which),key=record.month+'|'+which;
  return `<div class="record-detail"><h3>Daily attendance</h3><p class="sub">Choose a date from ${period.min} to ${period.max}. Select whether you worked. Choose WFH, full office, or split shift (4 hours office + 4 hours WFH, with a 1-hour break). OT may be recorded on any day.</p>
+ <div class="cutoff-attendance-picker"><div class="cutoff-attendance-modes" role="group" aria-label="Select attendance type"><button type="button" data-cutoff-mode="rto">RTO</button><button type="button" data-cutoff-mode="flexi">Flexi</button><button type="button" data-cutoff-mode="wfh">Work from home</button></div><div class="cutoff-attendance-counts"><span>RTO: <b>${cutoffAttendanceCounts(record.month,which).rto}</b></span><span>Flexi: <b>${cutoffAttendanceCounts(record.month,which).flexi}</b></span><span>WFH: <b>${cutoffAttendanceCounts(record.month,which).wfh}</b></span></div><p class="sub">Choose a type, then tap dates. Tap the active button again to stop selecting.</p></div>
  <div class="calendar-legend"><span><i class="legend-dot calendar-workday"></i> Workday</span><span><i class="legend-dot calendar-rest"></i> Rest day</span><span><i class="legend-dot calendar-regular"></i> Regular holiday</span><span><i class="legend-dot calendar-special"></i> Special holiday</span><span><i class="legend-dot calendar-absent"></i> Absent</span></div>
  <div class="attendance-calendar" data-attendance-calendar="${key}" style="display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px">
  ${['S','M','T','W','T','F','S'].map(d=>`<b style="font-size:10px;text-align:center">${d}</b>`).join('')}
@@ -1885,8 +1888,11 @@ function bindDashboardDetailEvents(root){
   }
  }));
  root.querySelectorAll('[data-breakdown-close]').forEach(btn=>btn.addEventListener('click',()=>btn.closest('dialog').close()));
+ root.querySelectorAll('[data-cutoff-mode]').forEach(btn=>btn.addEventListener('click',()=>{const mode=btn.dataset.cutoffMode;activeCutoffAttendanceMode=activeCutoffAttendanceMode===mode?'':mode;renderMonthlyDashboard();}));
  root.querySelectorAll('[data-day-pick]').forEach(btn=>btn.addEventListener('click',()=>{
-  const [month,which,date]=btn.dataset.dayPick.split('|'),dialog=root.querySelector(`[data-day-dialog="${month}|${which}"]`),record=monthlyHistory.find(x=>x.month===month),x=record?.[which];if(!dialog||!x)return;
+  const [month,which,date]=btn.dataset.dayPick.split('|');
+  if(activeCutoffAttendanceMode){if(!scheduleForDate(date))return;rtoAttendance[date]={type:activeCutoffAttendanceMode,updatedAt:new Date().toISOString()};saveRtoData();renderMonthlyDashboard();return;}
+  const dialog=root.querySelector(`[data-day-dialog="${month}|${which}"]`),record=monthlyHistory.find(x=>x.month===month),x=record?.[which];if(!dialog||!x)return;
   dialog.dataset.selectedDate=date;dialog.querySelector('[data-dialog-date]').textContent=new Date(date+'T12:00:00').toLocaleDateString('en-US',{month:'long',day:'numeric',year:'numeric'});
   const existing=(x.otEntries||[]).find(e=>e.date===date),absent=(x.absenceDates||[]).includes(date);
   dialog.dataset.attendance=absent?'no':'yes';dialog.querySelector('[data-dialog-ot]').hidden=absent;dialog.querySelector('[data-work-yes]').setAttribute('aria-pressed',absent?'false':'true');dialog.querySelector('[data-work-no]').setAttribute('aria-pressed',absent?'true':'false');
