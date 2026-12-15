@@ -2008,6 +2008,7 @@ function renderMonthlyDashboard(){
  expandedDetails.forEach(id=>{const el=get(id);if(el)el.open=true;});
  saveMonthlyHistoryData();
  renderMonthlyHistory();
+ root.querySelectorAll('[data-cutoff-mode]').forEach(btn=>btn.classList.toggle('active',btn.dataset.cutoffMode===activeCutoffAttendanceMode));
  bindDashboardDetailEvents(root);
  root.querySelectorAll('[data-target-slider]').forEach(slider=>{
   let committedValue=String(slider.value),commitQueued=false;
